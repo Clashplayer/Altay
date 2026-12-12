@@ -36,6 +36,8 @@ use function array_rand;
 
 final class AcaciaTree extends Tree{
 	private const MIN_HEIGHT = 5;
+	private const FREE_SPACE_HEIGHT = 6;
+	private const FREE_SPACE_RADIUS = 2;
 
 	private ?Vector3 $mainBranchTip = null;
 	private ?Vector3 $secondBranchTip = null;
@@ -47,6 +49,23 @@ final class AcaciaTree extends Tree{
 			VanillaBlocks::ACACIA_LEAVES(),
 			0 //we don't use this anyway - everything is overridden
 		);
+	}
+
+	public function canPlaceObject(ChunkManager $world, int $x, int $y, int $z, Random $random) : bool{
+		if(!$this->canOverride($world->getBlockAt($x, $y, $z))){
+			return false;
+		}
+		for($yy = 1; $yy <= self::FREE_SPACE_HEIGHT; ++$yy){
+			for($xx = -self::FREE_SPACE_RADIUS; $xx <= self::FREE_SPACE_RADIUS; ++$xx){
+				for($zz = -self::FREE_SPACE_RADIUS; $zz <= self::FREE_SPACE_RADIUS; ++$zz){
+					if(!$this->canOverride($world->getBlockAt($x + $xx, $y + $yy, $z + $zz))){
+						return false;
+					}
+				}
+			}
+		}
+
+		return true;
 	}
 
 	public function getBlockTransaction(ChunkManager $world, int $x, int $y, int $z, Random $random) : ?BlockTransaction{
